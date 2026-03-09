@@ -35,3 +35,21 @@
 - Documentation agent (Scribe) runs at two cadences: post-merge (lightweight) and end-of-sprint (deep reconciliation)
 - End-of-sprint reconciliation audits CLAUDE.md accuracy, aggregates learnings, writes retrospectives
 - Doc pipeline skill defines version bump rules (semver) and changelog formatting conventions
+
+## Tasks 3.1-3.2: UI/UX Agent & Verification Skill (2026-03-09)
+
+### Files Created
+
+| File | Purpose |
+|------|---------|
+| `~/.claude/agents/ui-ux-agent.md` | UI/UX agent "Pixel" definition — visual regression, console errors, responsive checks |
+| `~/.claude/agents/CLAUDE.pixel.md` | Pixel agent persona memory file |
+| `~/.claude/skills/ui-verification/ui-verification.md` | Skill for running visual regression and functional checks on web projects |
+
+### What This Enables
+- Automated screenshot baseline comparison against `.ui-baselines/` in each project repo
+- Console error scanning with configurable ignore patterns
+- Viewport sweep at 4 breakpoints (375px, 768px, 1024px, 1440px) for responsive checks
+- Basic interaction checks (navigation, clickable elements, form rendering)
+- Report generation as PR comments with screenshots, GIFs, and console logs
+- Uses claude-in-chrome browser automation for real browser testing
