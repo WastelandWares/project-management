@@ -53,3 +53,20 @@
 - Basic interaction checks (navigation, clickable elements, form rendering)
 - Report generation as PR comments with screenshots, GIFs, and console logs
 - Uses claude-in-chrome browser automation for real browser testing
+
+## Tasks 4.1-4.2: Dev Team Lead & Test Agent Templates (2026-03-09)
+
+### Files Created
+
+| File | Purpose |
+|------|---------|
+| `~/.claude/agents/dev-team-lead.md` | Dev Team Lead template — sprint coordination, worktree isolation, agent dispatch, review cycle |
+| `~/.claude/agents/test-agent.md` | Test Agent template — writes acceptance tests from story requirements before implementation |
+
+### What This Enables
+- Dev Team Lead coordinates sprints: receives plans from PM, dispatches test and dev agents, triages reviews
+- Enforces test-first development — Test Agent writes failing tests before any dev agent implements
+- Worktree isolation ensures each story gets its own branch and working directory
+- Max 3 concurrent dev agents (proven optimal throughput)
+- Review cycle triage: formatting issues go back to dev, design questions escalate to Thomas, improvements go to backlog
+- Both templates use {PERSONA_NAME} and {PROJECT_NAME} placeholders filled during project onboarding
