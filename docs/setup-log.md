@@ -9,7 +9,7 @@
 | `~/.claude/CLAUDE.md` | Global development conventions loaded by every Claude Code session |
 | `~/.claude/agents/project-manager.md` | PM agent "Elara" definition — intake, triage, sprint planning |
 | `~/.claude/agents/CLAUDE.pm.md` | PM agent persona memory file |
-| `~/.claude/skills/intake-processing/intake-processing.md` | Skill for processing ideas from all channels into Gitea issues |
+| `~/.claude/skills/intake-processing/intake-processing.md` | Skill for processing ideas from all channels into tracked issues |
 | `~/ideas/README.md` | Ideas inbox file-drop channel |
 | `~/ideas/processed/` | Directory for processed idea files |
 

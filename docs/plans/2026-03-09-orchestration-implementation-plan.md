@@ -4,66 +4,13 @@
 
 **Goal:** Build an incremental multi-project AI development orchestration system with intake funnel, documentation pipeline, UI/UX verification, agent personas, and status dashboard.
 
-**Architecture:** Extends proven Claude Code primitives (agents, hooks, skills, worktrees) with a shared PM agent, self-hosted Gitea for project management, and per-agent persona memory files. Global config in `~/.claude/`, per-project config in each repo's `.claude/`.
+**Architecture:** Extends proven Claude Code primitives (agents, hooks, skills, worktrees) with a shared PM agent, per-agent persona memory files, and GitHub for project tracking. Global config in `~/.claude/`, per-project config in each repo's `.claude/`.
 
-**Tech Stack:** Claude Code agents/skills/hooks, Gitea (Docker), shell scripts, claude-in-chrome (UI testing), ratatui or HTML (dashboard)
-
----
-
-## Phase 1: Foundation — Project Hub & PM Agent
-
-### Task 1.1: Stand Up Gitea via Docker
-
-**Files:**
-- Create: `~/projects/project-management/docker/docker-compose.yml`
-- Create: `~/projects/project-management/docker/gitea/app.ini` (optional overrides)
-
-**Step 1: Write docker-compose.yml**
-
-```yaml
-version: "3"
-services:
-  gitea:
-    image: gitea/gitea:latest
-    container_name: gitea
-    environment:
-      - USER_UID=1000
-      - USER_GID=1000
-      - GITEA__database__DB_TYPE=sqlite3
-      - GITEA__server__ROOT_URL=http://localhost:3003/
-      - GITEA__server__HTTP_PORT=3003
-    restart: unless-stopped
-    volumes:
-      - ./gitea-data:/data
-      - /etc/timezone:/etc/timezone:ro
-      - /etc/localtime:/etc/localtime:ro
-    ports:
-      - "3003:3003"
-      - "2222:22"
-```
-
-Note: Port 3003 because 3000 is taken by Obsidian.
-
-**Step 2: Start Gitea**
-
-Run: `cd ~/projects/project-management/docker && docker compose up -d`
-Expected: Gitea accessible at http://localhost:3003
-
-**Step 3: Initial Gitea setup**
-
-- Complete web-based initial config (admin account)
-- Create organization for project boards
-- Create API token for agent access
-
-**Step 4: Commit**
-
-```bash
-cd ~/projects/project-management
-git add docker/docker-compose.yml
-git commit -m "infra: add Gitea docker-compose for project hub"
-```
+**Tech Stack:** Claude Code agents/skills/hooks, shell scripts, claude-in-chrome (UI testing), ratatui or HTML (dashboard)
 
 ---
+
+## Phase 1: Foundation — PM Agent
 
 ### Task 1.2: Write Global CLAUDE.md
 
@@ -87,9 +34,7 @@ git commit -m "infra: add Gitea docker-compose for project hub"
 - Dev Team Lead → Dev Agents, Test Agent, UI/UX Agent, claude-review
 
 ## Project Hub
-- Gitea at http://localhost:3003 is the source of truth for all project tracking
-- GitHub remains the code hosting platform
-- Gitea API token available at $GITEA_TOKEN
+- GitHub is the source of truth for all project tracking and code hosting
 
 ## Documentation Standards
 - Changelog: Keep a Changelog format, semver
@@ -131,7 +76,7 @@ git commit --allow-empty -m "docs: establish global CLAUDE.md conventions"
 
 The PM agent needs to:
 - Process intake from multiple channels (chat, Obsidian inbox, file drops, Discord, GH issues)
-- Refine raw ideas into structured issues on Gitea
+- Refine raw ideas into structured issues on GitHub
 - Triage and prioritize (now/next/later/icebox — never wontdo)
 - Design sprints and manage backlogs
 - Preserve original phrasing even after refinement
@@ -176,7 +121,7 @@ When processing raw input:
 1. Identify which project(s) this relates to (or if it's a new project idea)
 2. Extract the core idea and any constraints mentioned
 3. Estimate complexity: trivial / small / medium / large / epic
-4. Create issue on Gitea with labels: project, tier, complexity
+4. Create issue on GitHub with labels: project, tier, complexity
 5. If complexity >= large, flag for brainstorming session before sprint inclusion
 
 ## Sprint Design
@@ -187,10 +132,8 @@ When designing a sprint:
 4. Present sprint plan to Thomas for approval
 5. Hand off approved sprint to Dev Team Lead(s)
 
-## Gitea API Access
-- Base URL: http://localhost:3003/api/v1
-- Auth: Token via $GITEA_TOKEN header
-- Use `curl` or `gh api` equivalent for Gitea operations
+## GitHub API Access
+- Use `gh` CLI for all project tracking operations
 
 ## Your Memory
 Your persona file is at ~/.claude/agents/CLAUDE.pm.md — update it with learnings after each session.
@@ -241,7 +184,7 @@ This skill defines how the PM agent processes different intake channels.
 ```markdown
 ---
 name: intake-processing
-description: Process raw ideas from any channel into structured Gitea issues
+description: Process raw ideas from any channel into structured GitHub issues
 ---
 
 # Intake Processing
@@ -252,7 +195,7 @@ description: Process raw ideas from any channel into structured Gitea issues
 1. Thomas tells you an idea in conversation
 2. Confirm you understood: repeat back in one sentence
 3. Ask which project (or new project?)
-4. Create Gitea issue immediately
+4. Create GitHub issue immediately
 5. Respond with issue link
 
 ### Obsidian Inbox
@@ -260,14 +203,14 @@ description: Process raw ideas from any channel into structured Gitea issues
 2. For each note:
    - Extract idea summary
    - Preserve full original text in issue body
-   - Create Gitea issue
+   - Create GitHub issue
    - Move note to Processed/ folder or update tag to #processed
 3. Report what was processed
 
 ### File Drop (~/ideas/ or project-specific intake dir)
 1. Scan directory for new files
 2. Read each file, extract idea
-3. Create Gitea issue with file contents preserved
+3. Create GitHub issue with file contents preserved
 4. Move file to processed/ subdirectory
 
 ### Discord (via Hoyt)
@@ -275,8 +218,7 @@ description: Process raw ideas from any channel into structured Gitea issues
 2. Process same as Obsidian Inbox
 
 ### GitHub Issues (direct)
-1. Already structured — mirror to Gitea if not already tracked
-2. Add cross-reference links between GH and Gitea
+1. Already structured — track directly on GitHub
 
 ## Issue Template
 
@@ -328,7 +270,7 @@ git commit --allow-empty -m "feat: add intake-processing skill for PM agent"
 
 ```bash
 mkdir -p ~/ideas/processed
-echo "# Ideas Inbox\n\nDrop text files here. The PM agent will process them into Gitea issues.\n\nProcessed files are moved to processed/ subfolder." > ~/ideas/README.md
+echo "# Ideas Inbox\n\nDrop text files here. The PM agent will process them into GitHub issues.\n\nProcessed files are moved to processed/ subfolder." > ~/ideas/README.md
 ```
 
 **Step 2: Commit**
@@ -902,7 +844,7 @@ description: Sprint planning, execution, and completion workflows
 # Sprint Management
 
 ## Sprint Planning (PM Agent)
-1. Review backlog on Gitea for each active project
+1. Review backlog on GitHub for each active project
 2. Select stories: 3-5 per project (proven optimal)
 3. Check cross-project dependencies
 4. Present sprint plan for approval
@@ -930,12 +872,12 @@ description: Sprint planning, execution, and completion workflows
 
 ## Project Onboarding Checklist
 When adding a new project to the orchestration system:
-- [ ] Create Gitea repo/board for the project
+- [ ] Create GitHub project board for the project
 - [ ] Add `.claude/agents/CLAUDE.{lead-persona}.md`
 - [ ] Add dev agent persona files
 - [ ] Add `.ui-baselines/manifest.json` (web projects)
 - [ ] Add project-specific conventions to `.claude/conventions.md`
-- [ ] Create initial backlog on Gitea from existing issues
+- [ ] Create initial backlog on GitHub from existing issues
 ```
 
 **Step 2: Commit**
@@ -957,12 +899,11 @@ git commit --allow-empty -m "feat: add sprint-management skill"
 ```bash
 #!/bin/bash
 # Dev Orchestrator Status Dashboard v0
-# Polls Gitea API + agent status files for a mile-high view
+# Polls GitHub API + agent status files for a mile-high view
 
 set -euo pipefail
 
-GITEA_URL="${GITEA_URL:-http://localhost:3003}"
-GITEA_TOKEN="${GITEA_TOKEN:-}"
+GH_TOKEN="${GH_TOKEN:-}"
 
 # Colors
 BOLD='\033[1m'
@@ -994,17 +935,15 @@ draw_header() {
   printf "${BR}${RESET}\n"
 }
 
-get_gitea_projects() {
-  if [ -n "$GITEA_TOKEN" ]; then
-    curl -s -H "Authorization: token $GITEA_TOKEN" \
-      "${GITEA_URL}/api/v1/repos/search?limit=10" 2>/dev/null | \
+get_github_projects() {
+  if [ -n "$GH_TOKEN" ]; then
+    gh repo list --json name,description --limit 10 2>/dev/null | \
       python3 -c "
 import json, sys
 try:
-    data = json.load(sys.stdin)
-    repos = data.get('data', data) if isinstance(data, dict) else data
+    repos = json.load(sys.stdin)
     for r in repos:
-        print(f\"{r['full_name']}|{r.get('open_issues_count', 0)}|{r.get('description', '')}\")
+        print(f\"{r['name']}|0|{r.get('description', '')}\")
 except: pass
 " 2>/dev/null
   fi
@@ -1052,15 +991,15 @@ clear_screen
 draw_header
 echo ""
 
-projects=$(get_gitea_projects)
+projects=$(get_github_projects)
 if [ -n "$projects" ]; then
   echo "$projects" | while IFS='|' read -r name issues desc; do
     show_project "$name" "$issues" "$desc"
     echo ""
   done
 else
-  printf "  ${DIM}No Gitea connection or no projects yet${RESET}\n"
-  printf "  ${DIM}Set GITEA_URL and GITEA_TOKEN to connect${RESET}\n\n"
+  printf "  ${DIM}No GitHub connection or no projects yet${RESET}\n"
+  printf "  ${DIM}Ensure gh CLI is authenticated${RESET}\n\n"
 fi
 
 show_agents
@@ -1081,7 +1020,7 @@ chmod +x ~/projects/project-management/dashboard/status.sh
 ~/projects/project-management/dashboard/status.sh
 ```
 
-Expected: Shows header, "No Gitea connection" (until Gitea is set up), agent status, intake count.
+Expected: Shows header, project status, agent status, intake count.
 
 **Step 4: Commit**
 
@@ -1110,9 +1049,9 @@ Choose a D&D-themed persona name (fitting the project). Create the persona file 
 
 Based on the dnd-tools website structure, define key pages and states to verify.
 
-**Step 3: Create initial Gitea board**
+**Step 3: Create initial GitHub project board**
 
-Set up the dnd-tools project on Gitea with initial labels and any existing issues migrated.
+Set up the dnd-tools project on GitHub with initial labels and any existing issues organized.
 
 **Step 4: Commit**
 
@@ -1128,15 +1067,15 @@ git commit -m "feat: onboard dnd-tools to orchestration system"
 
 **Files:**
 - Modify: `~/projects/neuroscript-rs/.claude/agents/` (add persona memory files for existing agents)
-- Create: Gitea board mirroring existing GitHub issues
+- Organize: existing GitHub issues with labels and project board
 
 **Step 1: Add persona memory files for existing agents**
 
 The planner, implementer, and backlog-worker agents already exist. Add `CLAUDE.{persona}.md` files for each with their history from PROGRESS.md.
 
-**Step 2: Mirror issues to Gitea**
+**Step 2: Organize existing GitHub issues**
 
-Script to read existing GitHub issues and create corresponding Gitea issues.
+Add orchestration labels and project board tracking to existing GitHub issues.
 
 **Step 3: Commit**
 
@@ -1152,7 +1091,6 @@ git commit -m "feat: onboard neuroscript-rs to orchestration system with persona
 
 ```
 Phase 1: Foundation (do first, everything depends on this)
-  1.1 Gitea ──┐
   1.2 CLAUDE.md ──┤
   1.3 PM Agent ───┤── all independent, can parallelize
   1.4 Intake Skill ┤
