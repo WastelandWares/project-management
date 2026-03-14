@@ -265,7 +265,7 @@ repo/
 
 ## Evolution Path
 
-**Phase A (now):** Build on Claude Code primitives — agents, hooks, skills, worktrees. Self-hosted Gitea for project management hub.
+**Phase A (now):** Build on Claude Code primitives — agents, hooks, skills, worktrees. GitHub for project tracking.
 
 **Phase B (future):** Custom orchestration server (Rust or Python) using Claude SDK / agent SDK. REST API, WebSocket dashboard, programmatic agent lifecycle management, resource-aware scheduling.
 

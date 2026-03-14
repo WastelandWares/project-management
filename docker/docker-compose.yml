@@ -1,18 +1,1 @@
-version: "3"
-services:
-  gitea:
-    image: gitea/gitea:latest
-    container_name: gitea
-    environment:
-      - USER_UID=1000
-      - USER_GID=1000
-      - GITEA__database__DB_TYPE=sqlite3
-      - GITEA__server__ROOT_URL=http://localhost:3003/
-      - GITEA__server__HTTP_PORT=3003
-      - TZ=America/Chicago
-    restart: unless-stopped
-    volumes:
-      - ./gitea-data:/data
-    ports:
-      - "3003:3003"
-      - "2222:22"
+# Gitea service removed (2026-03-13)
